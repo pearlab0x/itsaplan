@@ -26,6 +26,9 @@
     "filteredCount": "{shown} di {total} / {max}",
     "filteredTooltip": "{shown} mostrate dai filtri attuali. Il limite di {max} conta tutte le {total} issue della colonna."
   },
+  "transition": {
+    "notAllowed": "Il flusso di lavoro non consente di spostare queste issue in {column}."
+  },
   "columns": {
     "title": "Titolo",
     "status": "Stato",

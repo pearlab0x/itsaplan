@@ -14,6 +14,7 @@ import InitiativeSelect from '@/features/issue/components/fields/InitiativeSelec
 import { type TableColumn } from '../../utils/table';
 import { CellButton } from './CellButton';
 import { CellEditor } from './CellEditor';
+import { allowedColumns } from '@/features/work-items/utils/transitions';
 
 // One built-in property cell showing `children` as its value. When the issue can be
 // edited, a click opens the picker the issue panel uses for that field. The
@@ -50,7 +51,7 @@ function builtinEditor(
     case 'status':
       return (
         <StatusSelect
-          columns={project.columns}
+          columns={allowedColumns(project, issue.columnId)}
           value={issue.columnId}
           onChange={(id) => onPatch({ columnId: id })}
           trigger={trigger}

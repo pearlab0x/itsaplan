@@ -1,0 +1,1 @@
+ALTER TABLE "project_column" ADD COLUMN "next_column_ids" integer[];

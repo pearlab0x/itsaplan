@@ -396,6 +396,31 @@ describe('Repository webhook', () => {
     expect((await issueState(asOwner, issue.id)).columnId).toBe(started.id);
   });
 
+  it.each([
+    { case: 'moves on to review where the workflow leads there', linked: true },
+    { case: 'leaves it put where the workflow leads elsewhere', linked: false },
+  ])('on PR open, an issue already started $case', async ({ linked }) => {
+    const { asOwner, webhookId, secret, columns } = await setupProject();
+    const project = asOwner.projects({ projectKey: 'MKT' });
+    const progress = columns.find((c) => c.stateType === 'started')!;
+    const done = columns.find((c) => c.stateType === 'completed')!;
+    const review = (await project.columns.post({ name: 'Code review', stateType: 'started' }))
+      .data!;
+    await project
+      .columns({ columnId: progress.id })
+      .patch({ nextColumnIds: [linked ? review.id : done.id] });
+    await project.settings.git.patch({ onOpenColumnId: review.id });
+    const issue = (await createIssue(asOwner, progress.id)).data!;
+
+    await deliver(
+      webhookId,
+      secret,
+      prPayload({ action: 'opened', merged: false, body: `Refs MKT-${issue.sequenceNumber}` }),
+    );
+
+    expect((await issueState(asOwner, issue.id)).columnId).toBe(linked ? review.id : progress.id);
+  });
+
   it('ignores a draft PR and picks it up once it is marked ready', async () => {
     const { asOwner, webhookId, secret, columns } = await setupProject();
     const started = columns.find((c) => c.stateType === 'started')!;

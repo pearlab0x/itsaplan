@@ -26,6 +26,9 @@
     "filteredCount": "{shown} of {total} / {max}",
     "filteredTooltip": "{shown} shown by the current filters. The limit of {max} counts all {total} issues in the column."
   },
+  "transition": {
+    "notAllowed": "The workflow doesn't let these issues move to {column}."
+  },
   "columns": {
     "title": "Title",
     "status": "State",

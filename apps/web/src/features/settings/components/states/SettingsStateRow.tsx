@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { ArrowRight, GripVertical, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { Column } from '@/lib/api/endpoints/columns';
 import type { Assignee } from '@/lib/api/endpoints/projects';
@@ -17,12 +17,15 @@ import { useSettingsCan } from '../../context/settingsPermission';
 export function SettingsStateRow({
   column,
   autoAssignee,
+  nextNames,
   deletable,
   onEdit,
   onDelete,
 }: {
   column: Column;
   autoAssignee?: Assignee;
+  // The states the workflow lets an issue here move to, or undefined for any.
+  nextNames?: string[];
   deletable: boolean;
   onEdit: () => void;
   onDelete: () => void;
@@ -78,6 +81,15 @@ export function SettingsStateRow({
           </TooltipTrigger>
           <TooltipContent>{t('autoAssign.rowTitle', { name: autoAssignee.name })}</TooltipContent>
         </Tooltip>
+      )}
+      {nextNames && (
+        <span
+          className="flex min-w-0 shrink items-center gap-1 truncate text-xs text-muted-foreground"
+          title={t('transitions.help')}
+        >
+          <ArrowRight className="size-3.5 shrink-0" />
+          {nextNames.length > 0 ? nextNames.join(', ') : t('transitions.none')}
+        </span>
       )}
       {column.wipLimit != null && (
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">

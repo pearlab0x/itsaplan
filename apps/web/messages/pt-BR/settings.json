@@ -208,6 +208,13 @@
       "help": "Issues que entram neste estado são atribuídas a este membro, substituindo quem as tinha.",
       "rowTitle": "Issues que entram neste estado vão para {name}"
     },
+    "transitions": {
+      "any": "Qualquer estado",
+      "none": "Nenhum estado",
+      "placeholder": "Pode ir para…",
+      "heading": "Pode ir para",
+      "help": "Uma issue neste estado só pode ir para os estados marcados. Um papel que pode editar o fluxo de trabalho ainda pode movê-la para qualquer lugar."
+    },
     "wip": {
       "label": "Limite de trabalho em andamento",
       "none": "Sem limite",

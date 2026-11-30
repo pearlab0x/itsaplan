@@ -19,6 +19,8 @@ import type { BoardIssue } from '@/lib/api/endpoints/issues';
 import { isActiveFilterSet } from '@/utils/filters';
 import { useBoardDnd } from '../../hooks/useBoardDnd';
 import { useSortedOrderMessage } from '../../hooks/useSortedOrderMessage';
+import { useTransitionMessage } from '../../hooks/useTransitionMessage';
+import { refusesMove } from '../../utils/transitions';
 import { useWipLimitMessage } from '../../hooks/useWipLimitMessage';
 import { boardChecklistGate } from '../../utils/checklistGate';
 import { openChecklistGate } from '@/hooks/useChecklistGate';
@@ -55,6 +57,7 @@ export default function FlatBoard({
   const groupLabels = useGroupLabels();
   const sortedOrderMessage = useSortedOrderMessage();
   const wipLimitMessage = useWipLimitMessage();
+  const transitionMessage = useTransitionMessage();
   const dnd = useBoardDnd(project, readOnly);
   const selection = useSelection();
   const { can } = usePermissions();
@@ -149,6 +152,12 @@ export default function FlatBoard({
     const wip = wipOf(group);
     if (wip && !wipAllows(wip, countEntering(ids, sorted, group))) {
       toast.info(wipLimitMessage(group.name, wip.limit));
+      return;
+    }
+    // The workflow refuses it the same way, before the optimistic move.
+    const toColumnId = assign.patch.columnId;
+    if (toColumnId != null && refusesMove(project, sorted, ids, toColumnId)) {
+      toast.info(transitionMessage(group.name));
       return;
     }
     const positions = positionsAt(target, index, ids.length);

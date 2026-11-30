@@ -208,6 +208,13 @@
       "help": "Les tickets qui entrent dans cet état sont assignés à ce membre, en remplaçant le précédent responsable.",
       "rowTitle": "Les tickets qui entrent dans cet état vont à {name}"
     },
+    "transitions": {
+      "any": "N’importe quel état",
+      "none": "Aucun état",
+      "placeholder": "Peut passer à…",
+      "heading": "Peut passer à",
+      "help": "Un ticket dans cet état ne peut passer qu’aux états cochés. Un rôle qui peut modifier le workflow peut toujours le déplacer n’importe où."
+    },
     "wip": {
       "label": "Limite de travaux en cours",
       "none": "Aucune limite",

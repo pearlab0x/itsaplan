@@ -208,6 +208,13 @@
       "help": "Issue yang memasuki status ini akan ditugaskan kepada anggota ini, menggantikan anggota yang sebelumnya ditugaskan.",
       "rowTitle": "Issue yang memasuki status ini dialihkan ke {name}"
     },
+    "transitions": {
+      "any": "Status apa saja",
+      "none": "Tidak ada status",
+      "placeholder": "Bisa pindah ke…",
+      "heading": "Bisa pindah ke",
+      "help": "Isu dalam status ini hanya bisa pindah ke status yang dicentang. Peran yang boleh mengubah alur kerja tetap bisa memindahkannya ke mana saja."
+    },
     "wip": {
       "label": "Batas pekerjaan dalam proses",
       "none": "Tanpa batas",

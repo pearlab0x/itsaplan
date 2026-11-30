@@ -26,6 +26,9 @@
     "filteredCount": "{shown} از {total} / {max}",
     "filteredTooltip": "{shown} مورد توسط فیلترهای فعلی نمایش داده شده است. محدودیت {max} همه {total} تسک ستون را می‌شمارد."
   },
+  "transition": {
+    "notAllowed": "گردش کار اجازه نمی‌دهد این مسائل به {column} منتقل شوند."
+  },
   "columns": {
     "title": "عنوان",
     "status": "وضعیت",

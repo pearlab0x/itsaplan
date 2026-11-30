@@ -9,7 +9,12 @@ import {
 } from '@repo/db';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { HttpError } from '#shared/lib';
-import { assertAssignableMember, getAssignmentEligibility } from '#modules/members/service';
+import { hasPermission } from '#shared/permissions';
+import {
+  assertAssignableMember,
+  getAssignmentEligibility,
+  getMemberContext,
+} from '#modules/members/service';
 import { recordActivityForIssues, statusSide } from '#modules/issues/activity';
 import { getIssues } from '#modules/issues/service';
 import { emitIssueEvents, issuePayloads } from '#modules/issues/webhook-payload';
@@ -29,6 +34,7 @@ export interface ColumnRow {
   wipLimit: number | null;
   wipMode: string;
   autoAssignUserId: string | null;
+  nextColumnIds: number[] | null;
 }
 
 function mapColumn(row: typeof projectColumn.$inferSelect): ColumnRow {
@@ -42,6 +48,7 @@ function mapColumn(row: typeof projectColumn.$inferSelect): ColumnRow {
     wipLimit: row.wipLimit,
     wipMode: row.wipMode,
     autoAssignUserId: row.autoAssignUserId,
+    nextColumnIds: row.nextColumnIds,
   };
 }
 
@@ -107,6 +114,63 @@ export async function assertWipLimit(columnId: number, incoming = 1): Promise<vo
   if (breach) throw breach;
 }
 
+// The columns an issue in this one may move to next, or null when the workflow
+// allows every move.
+export async function nextColumnIdsOf(columnId: number): Promise<number[] | null> {
+  const [row] = await db
+    .select({ next: projectColumn.nextColumnIds })
+    .from(projectColumn)
+    .where(eq(projectColumn.id, columnId));
+  return row?.next ?? null;
+}
+
+export const TRANSITION_NOT_ALLOWED = 'transition_not_allowed';
+
+// The error for a move the project's workflow does not allow, or null when it does.
+// A column with no list of next columns allows every move, and so does a member whose
+// role may edit the workflow (workflow_config), as a workflow admin can in Jira.
+// Returned rather than thrown for the same reason as wipLimitBreach.
+export async function transitionBreach(
+  projectId: number,
+  fromColumnId: number,
+  toColumnId: number,
+  actorUserId: string | null,
+): Promise<HttpError | null> {
+  const columns = await db
+    .select({ id: projectColumn.id, name: projectColumn.name, next: projectColumn.nextColumnIds })
+    .from(projectColumn)
+    .where(inArray(projectColumn.id, [fromColumnId, toColumnId]));
+  const from = columns.find((c) => c.id === fromColumnId);
+  if (!from?.next || from.next.includes(toColumnId)) return null;
+  const member = actorUserId ? await getMemberContext(projectId, actorUserId) : null;
+  if (member && hasPermission(member.permissions, 'workflow_config', 'edit')) return null;
+  const to = columns.find((c) => c.id === toColumnId);
+  return new HttpError(
+    409,
+    `The workflow does not allow a move from "${from.name}" to "${to?.name}"`,
+    TRANSITION_NOT_ALLOWED,
+    undefined,
+    { columnId: toColumnId },
+  );
+}
+
+// The next columns a write sets, once each, all of them columns of the project.
+async function projectColumnIds(
+  projectId: number,
+  ids: number[] | null | undefined,
+): Promise<number[] | null | undefined> {
+  if (!ids) return ids;
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return unique;
+  const rows = await db
+    .select({ id: projectColumn.id })
+    .from(projectColumn)
+    .where(and(eq(projectColumn.projectId, projectId), inArray(projectColumn.id, unique)));
+  if (rows.length !== unique.length)
+    throw new HttpError(400, 'Next columns must be columns of the same project');
+  return unique;
+}
+
 // The work items view's left-to-right order: sorting by state type before position
 // keeps a newly added column next to the others of its type rather than at the end.
 const STATE_TYPE_ORDER = sql`CASE ${projectColumn.stateType}
@@ -135,8 +199,10 @@ export async function createColumn(input: {
   wipLimit?: number | null;
   wipMode?: string;
   autoAssignUserId?: string | null;
+  nextColumnIds?: number[] | null;
 }): Promise<ColumnRow> {
   await assertAssignableMember(input.projectId, input.autoAssignUserId, undefined, 'Auto-assignee');
+  const nextColumnIds = await projectColumnIds(input.projectId, input.nextColumnIds);
   const [{ pos }] = await db
     .select({ pos: sql<number>`COALESCE(MAX(${projectColumn.position}), -1) + 1` })
     .from(projectColumn)
@@ -152,6 +218,7 @@ export async function createColumn(input: {
       wipLimit: input.wipLimit ?? null,
       wipMode: input.wipMode ?? 'soft',
       autoAssignUserId: input.autoAssignUserId ?? null,
+      nextColumnIds: nextColumnIds ?? null,
     })
     .returning();
   return mapColumn(row);
@@ -176,6 +243,8 @@ export async function updateColumn(
     wipMode?: string;
     // null clears the automatic assignment; absent leaves it as it is.
     autoAssignUserId?: string | null;
+    // null allows every move again; absent leaves the list as it is.
+    nextColumnIds?: number[] | null;
   },
 ): Promise<ColumnRow | null> {
   const scope = and(eq(projectColumn.id, id), eq(projectColumn.projectId, projectId));
@@ -198,6 +267,8 @@ export async function updateColumn(
   if (patch.wipLimit !== undefined) set.wipLimit = patch.wipLimit;
   if (patch.wipMode !== undefined) set.wipMode = patch.wipMode;
   if (patch.autoAssignUserId !== undefined) set.autoAssignUserId = patch.autoAssignUserId;
+  if (patch.nextColumnIds !== undefined)
+    set.nextColumnIds = await projectColumnIds(projectId, patch.nextColumnIds);
   if (Object.keys(set).length === 0) {
     const rows = await db.select().from(projectColumn).where(scope);
     return rows[0] ? mapColumn(rows[0]) : null;
@@ -297,6 +368,16 @@ export async function deleteColumn(
       rows = await tx.delete(issue).where(eq(issue.columnId, columnId)).returning({ id: issue.id });
     }
     await tx.delete(projectColumn).where(eq(projectColumn.id, columnId));
+    // No other column's workflow may still lead to it.
+    await tx
+      .update(projectColumn)
+      .set({ nextColumnIds: sql`array_remove(${projectColumn.nextColumnIds}, ${columnId})` })
+      .where(
+        and(
+          eq(projectColumn.projectId, projectId),
+          sql`${columnId} = ANY(${projectColumn.nextColumnIds})`,
+        ),
+      );
     return rows.map((r) => r.id);
   });
 

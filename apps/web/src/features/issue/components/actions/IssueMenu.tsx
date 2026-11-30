@@ -55,6 +55,7 @@ import {
   ContextMenuSubTrigger,
 } from '@/components/ui/context-menu';
 import SelectedCheck from './SelectedCheck';
+import { allowedColumns } from '@/features/work-items/utils/transitions';
 
 // The right-click menu's content and the dialogs it opens.
 export default function IssueMenu({
@@ -166,7 +167,7 @@ export default function IssueMenu({
                 {t('status')}
               </ContextMenuSubTrigger>
               <ContextMenuSubContent className="w-56">
-                {project.columns.map((c) => (
+                {allowedColumns(project, issue.columnId).map((c) => (
                   <ContextMenuItem key={c.id} onSelect={() => patch({ columnId: c.id })}>
                     <StateIcon stateType={c.stateType} color={c.color} className="size-3.5" />
                     <span className="truncate">{c.name}</span>

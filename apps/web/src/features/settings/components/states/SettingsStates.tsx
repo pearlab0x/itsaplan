@@ -24,6 +24,7 @@ import {
 } from '../../services/settings.service';
 import { SettingsStateRow } from './SettingsStateRow';
 import SettingsDeleteStateDialog from './SettingsDeleteStateDialog';
+import SettingsNextStatesField from './SettingsNextStatesField';
 
 // The workflow states, grouped by state type. Each group has its own inline add;
 // states are reordered within their group by drag, edited inline, and deleted.
@@ -39,6 +40,7 @@ export default function SettingsStates({ project }: { project: ProjectDetail }) 
     mode: 'soft',
   });
   const [editAutoAssign, setEditAutoAssign] = useState<string | null>(null);
+  const [editNext, setEditNext] = useState<number[] | null>(null);
   const [deleting, setDeleting] = useState<Column | null>(null);
   const t = useTranslations('settings.states');
   const tCommon = useTranslations('common');
@@ -101,6 +103,7 @@ export default function SettingsStates({ project }: { project: ProjectDetail }) 
     setEditColor(c.color);
     setEditWip({ limit: c.wipLimit, mode: c.wipMode });
     setEditAutoAssign(c.autoAssignUserId);
+    setEditNext(c.nextColumnIds);
   }
 
   async function saveEdit(c: Column) {
@@ -113,6 +116,7 @@ export default function SettingsStates({ project }: { project: ProjectDetail }) 
         wipLimit: editWip.limit,
         wipMode: editWip.mode,
         autoAssignUserId: editAutoAssign,
+        nextColumnIds: editNext,
       },
     });
     setEditingId(null);
@@ -185,6 +189,19 @@ export default function SettingsStates({ project }: { project: ProjectDetail }) 
                                 mode={editWip.mode}
                                 onChange={(limit, mode) => setEditWip({ limit, mode })}
                               />
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span>
+                                    <SettingsNextStatesField
+                                      column={c}
+                                      columns={project.columns}
+                                      value={editNext}
+                                      onChange={setEditNext}
+                                    />
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>{t('transitions.help')}</TooltipContent>
+                              </Tooltip>
                             </>
                           }
                         />
@@ -195,6 +212,9 @@ export default function SettingsStates({ project }: { project: ProjectDetail }) 
                           deletable={s !== 'backlog' || group.length > 1}
                           autoAssignee={project.assignees.find(
                             (a) => a.userId === c.autoAssignUserId,
+                          )}
+                          nextNames={c.nextColumnIds?.flatMap(
+                            (id) => project.columns.find((next) => next.id === id)?.name ?? [],
                           )}
                           onEdit={() => startEdit(c)}
                           onDelete={() => setDeleting(c)}

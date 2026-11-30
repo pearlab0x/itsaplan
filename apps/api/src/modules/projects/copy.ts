@@ -217,7 +217,9 @@ export interface ProjectSnapshot {
   columns: Row<
     typeof projectColumn,
     'id' | 'name' | 'stateType' | 'color' | 'position' | 'wipLimit' | 'wipMode'
-  >[];
+  >[] &
+    // Optional: a template exported before the workflow existed does not carry it.
+    { nextColumnIds?: number[] | null }[];
   issueTypes: Row<typeof issueType, 'id' | 'name' | 'icon' | 'color' | 'isDefault' | 'position'>[];
   labelGroups: Row<typeof labelGroup, 'id' | 'name' | 'color'>[];
   labels: Row<typeof label, 'id' | 'groupId' | 'name' | 'color'>[];
@@ -270,6 +272,7 @@ async function readProjectSnapshot(projectId: number, inc: Include): Promise<Pro
             position: projectColumn.position,
             wipLimit: projectColumn.wipLimit,
             wipMode: projectColumn.wipMode,
+            nextColumnIds: projectColumn.nextColumnIds,
           })
           .from(projectColumn)
           .where(eq(projectColumn.projectId, projectId))
@@ -476,9 +479,17 @@ async function applyProjectSnapshot(
   for (const { id, ...column } of columns) {
     const [created] = await tx
       .insert(projectColumn)
-      .values({ ...column, projectId })
+      .values({ ...column, nextColumnIds: null, projectId })
       .returning({ id: projectColumn.id });
     if (id != null) maps.column.set(id, created.id);
+  }
+  // The workflow names columns by id, so it is set once every column has its new one.
+  for (const { id, nextColumnIds } of snapshot.columns) {
+    if (!nextColumnIds) continue;
+    await tx
+      .update(projectColumn)
+      .set({ nextColumnIds: nextColumnIds.flatMap((next) => maps.column.get(next) ?? []) })
+      .where(eq(projectColumn.id, maps.column.get(id)!));
   }
 
   for (const { id, ...type } of snapshot.issueTypes) {

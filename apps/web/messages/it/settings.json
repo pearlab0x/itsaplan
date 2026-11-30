@@ -208,6 +208,13 @@
       "help": "Le issue che entrano in questo stato vengono assegnate a questo membro, sostituendo chi le aveva.",
       "rowTitle": "Le issue che entrano in questo stato vanno a {name}"
     },
+    "transitions": {
+      "any": "Qualsiasi stato",
+      "none": "Nessuno stato",
+      "placeholder": "Può passare a…",
+      "heading": "Può passare a",
+      "help": "Una issue in questo stato può passare solo agli stati selezionati. Un ruolo che può modificare il flusso di lavoro può comunque spostarla ovunque."
+    },
     "wip": {
       "label": "Limite in lavorazione",
       "none": "Nessun limite",

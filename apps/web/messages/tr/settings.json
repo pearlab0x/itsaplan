@@ -208,6 +208,13 @@
       "help": "Bu duruma giren işler, önceden kime atanmış olduğuna bakılmaksızın bu üyeye atanır.",
       "rowTitle": "Bu duruma giren işler {name} kişisine atanır"
     },
+    "transitions": {
+      "any": "Herhangi bir durum",
+      "none": "Hiçbir durum",
+      "placeholder": "Geçebileceği durumlar…",
+      "heading": "Geçebileceği durumlar",
+      "help": "Bu durumdaki bir iş yalnızca işaretli durumlara geçebilir. İş akışını düzenleyebilen bir rol onu yine de her yere taşıyabilir."
+    },
     "wip": {
       "label": "Devam eden iş (WIP) sınırı",
       "none": "Sınır yok",

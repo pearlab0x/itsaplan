@@ -94,7 +94,12 @@ import { queueStatusRuns } from '#modules/agents/schedules/issue-runs';
 import { applySubtaskAutomation } from './automation';
 import { pushLinkedIssueState } from '#modules/git/issue-sync';
 import { attachIssueSources } from './sources';
-import { assertWipLimit, columnAutoAssignee, wipLimitBreach } from '#modules/columns/service';
+import {
+  assertWipLimit,
+  columnAutoAssignee,
+  transitionBreach,
+  wipLimitBreach,
+} from '#modules/columns/service';
 
 // Data access for issues and their per-issue data: labels, custom field values,
 // and selected options. The human identifier (e.g. "MKT-42") is the project key
@@ -1377,8 +1382,8 @@ export interface IssuePatch {
 // earlier cannot overwrite a concurrent move. A failed guard writes nothing and
 // returns the current row.
 //
-// opts.skipIfMoveRefused does the same for a move the column refuses (a hard WIP
-// limit, checklists that must be closed first): the move is dropped instead of
+// opts.skipIfMoveRefused does the same for a move the column refuses (the workflow,
+// a hard WIP limit, checklists that must be closed first): the move is dropped instead of
 // throwing. Automations set it, because they run after the write that triggered
 // them — a throw there would report a move that already succeeded as failed, and
 // abort the rest of the batch the automation is working through.
@@ -1412,6 +1417,12 @@ export async function updateIssue(
   // that already sits in a full column is never refused.
   if (movedToColumnId !== null) {
     const breach =
+      (await transitionBreach(
+        before.projectId,
+        before.columnId,
+        movedToColumnId,
+        actorId(actor) ?? null,
+      )) ??
       (await wipLimitBreach(movedToColumnId)) ??
       (await checklistGateBreach(before.projectId, [id], movedToColumnId));
     if (breach && !opts?.skipIfMoveRefused) throw breach;
@@ -1652,6 +1663,19 @@ export async function bulkUpdateIssues(
   // the WIP message never names a column outside this project.
   if (patch.columnId !== undefined) {
     await assertColumn(projectId, patch.columnId);
+    const sources = await db
+      .selectDistinct({ columnId: issue.columnId })
+      .from(issue)
+      .where(and(inArray(issue.id, valid), ne(issue.columnId, patch.columnId)));
+    for (const { columnId } of sources) {
+      const refused = await transitionBreach(
+        projectId,
+        columnId,
+        patch.columnId,
+        actorUserId ?? null,
+      );
+      if (refused) throw refused;
+    }
     const incoming = await countEnteringColumn(valid, patch.columnId);
     if (incoming > 0) await assertWipLimit(patch.columnId, incoming);
     const gate = await checklistGateBreach(projectId, valid, patch.columnId);

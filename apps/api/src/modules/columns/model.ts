@@ -20,6 +20,7 @@ export const ColumnResponse = t.Object({
   wipLimit: t.Union([t.Number(), t.Null()]),
   wipMode: t.String(),
   autoAssignUserId: t.Union([t.String(), t.Null()]),
+  nextColumnIds: t.Union([t.Array(t.Number()), t.Null()]),
 });
 
 export const ColumnListResponse = t.Array(ColumnResponse);
@@ -50,6 +51,16 @@ export const createColumnBody = t.Object({
         description:
           'Project member to assign every issue that enters ' +
           'the column, replacing its assignee. null turns it off.',
+      }),
+    ),
+  ),
+  nextColumnIds: t.Optional(
+    t.Nullable(
+      t.Array(t.Integer(), {
+        description:
+          'Columns of this project an issue in this column may move to next (the workflow). ' +
+          'A move elsewhere is refused with 409 unless the member may edit workflow_config. ' +
+          'null allows every move.',
       }),
     ),
   ),

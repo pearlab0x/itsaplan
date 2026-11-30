@@ -26,6 +26,9 @@
     "filteredCount": "{shown} dari {total} / {max}",
     "filteredTooltip": "{shown} ditampilkan oleh filter saat ini. Batas {max} menghitung semua {total} issue di kolom ini."
   },
+  "transition": {
+    "notAllowed": "Alur kerja tidak mengizinkan isu ini pindah ke {column}."
+  },
   "columns": {
     "title": "Judul",
     "status": "Status",

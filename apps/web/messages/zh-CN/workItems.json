@@ -26,6 +26,9 @@
     "filteredCount": "{shown}/{total} / {max}",
     "filteredTooltip": "当前筛选显示 {shown} 个。上限 {max} 计入该列的全部 {total} 个工作项。"
   },
+  "transition": {
+    "notAllowed": "工作流不允许将这些事项移到 {column}。"
+  },
   "columns": {
     "title": "标题",
     "status": "状态",

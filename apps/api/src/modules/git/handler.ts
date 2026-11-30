@@ -19,6 +19,7 @@ import {
 } from './development';
 import { hostActor, type DeliveryOrigin, type GitEvent, type PullRequestEvent } from './providers';
 import { columnStateTypes, firstColumnId, type GitSettings } from './service';
+import { nextColumnIdsOf } from '#modules/columns/service';
 import { postPullRequestLinkback } from './connections-service';
 import { issueWebPath } from '#modules/teams/ref';
 import type { ProjectRow } from '#modules/projects/service';
@@ -206,11 +207,17 @@ export async function handlePullRequestEvent(
     if (!issue || issue.archivedAt) continue;
     await recordActivity(issue.id, [prEntry('opened')], actor);
     if (targetId == null || issue.columnId === targetId || issue.projectId !== project.id) continue;
+    // Only pull work forward. Where the project's workflow lists the columns that
+    // follow the issue's one, forward is the open target being among them, so work
+    // already started moves on to review; elsewhere an issue already started or
+    // closed stays put. The guard makes the move atomic — a user moving the issue
+    // between this read and the write wins over the automation.
+    const next = await nextColumnIdsOf(issue.columnId);
     const stateType = (await columnStateTypes([issue.columnId])).get(issue.columnId);
-    // Only pull work forward: an issue already started or closed stays put.
-    // The guard makes that atomic — a user moving the issue between this read
-    // and the write wins over the automation.
-    if (stateType === 'backlog' || stateType === 'unstarted')
+    const forward = next
+      ? next.includes(targetId)
+      : stateType === 'backlog' || stateType === 'unstarted';
+    if (forward)
       await updateIssue(issue.id, { columnId: targetId }, actor, {
         onlyIfColumnId: issue.columnId,
         skipIfMoveRefused: true,

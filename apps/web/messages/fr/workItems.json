@@ -26,6 +26,9 @@
     "filteredCount": "{shown} sur {total} / {max}",
     "filteredTooltip": "{shown} affichés par les filtres actuels. La limite de {max} porte sur les {total} tickets de la colonne."
   },
+  "transition": {
+    "notAllowed": "Le workflow ne permet pas de déplacer ces tickets vers {column}."
+  },
   "columns": {
     "title": "Titre",
     "status": "État",

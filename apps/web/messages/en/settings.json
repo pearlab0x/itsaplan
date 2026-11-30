@@ -208,6 +208,13 @@
       "help": "Issues entering this state are assigned to this member, replacing whoever held them.",
       "rowTitle": "Issues entering this state go to {name}"
     },
+    "transitions": {
+      "any": "Any state",
+      "none": "No state",
+      "placeholder": "Can move to…",
+      "heading": "Can move to",
+      "help": "An issue in this state can only move to the ticked states. A role that may edit the workflow can still move it anywhere."
+    },
     "wip": {
       "label": "Work-in-progress limit",
       "none": "No limit",

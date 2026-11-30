@@ -26,6 +26,9 @@
     "filteredCount": "{total} işten {shown} gösteriliyor / {max}",
     "filteredTooltip": "Mevcut filtrelerle {shown} iş gösteriliyor. {max} sınırı sütundaki tüm {total} işi kapsar."
   },
+  "transition": {
+    "notAllowed": "İş akışı bu işlerin {column} durumuna geçmesine izin vermiyor."
+  },
   "columns": {
     "title": "Başlık",
     "status": "Durum",

@@ -16,6 +16,9 @@ export interface Column {
   // The member every issue entering this column is assigned to, replacing whoever
   // held it.
   autoAssignUserId: string | null;
+  // The columns an issue here may move to next (the project's workflow), or null when
+  // every move is allowed.
+  nextColumnIds: number[] | null;
 }
 
 export type WipMode = 'soft' | 'hard';
@@ -48,6 +51,8 @@ export const updateColumn = (
     wipMode?: WipMode;
     // null clears the automatic assignment; absent leaves it as it is.
     autoAssignUserId?: string | null;
+    // null allows every move again; absent leaves the workflow as it is.
+    nextColumnIds?: number[] | null;
   },
 ) =>
   request<Column>(`/projects/${projectKey}/columns/${columnId}`, {

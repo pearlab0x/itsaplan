@@ -26,6 +26,9 @@
     "filteredCount": "{shown} з {total} / {max}",
     "filteredTooltip": "Поточні фільтри показують {shown}. Ліміт {max} рахує всі {total} задач у колонці."
   },
+  "transition": {
+    "notAllowed": "Процес не дозволяє перевести ці задачі в {column}."
+  },
   "columns": {
     "title": "Назва",
     "status": "Статус",

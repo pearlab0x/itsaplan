@@ -69,7 +69,11 @@ function relink(
   };
   return {
     ...snapshot,
-    columns: snapshot.columns.map((column) => ({ ...column, id: own('column', column.id) })),
+    columns: snapshot.columns.map((column) => ({
+      ...column,
+      id: own('column', column.id),
+      nextColumnIds: column.nextColumnIds?.flatMap((id) => resolve('column', id) ?? []),
+    })),
     issueTypes: snapshot.issueTypes.map((type) => ({ ...type, id: own('type', type.id) })),
     labelGroups: snapshot.labelGroups.map((group) => ({
       ...group,

@@ -536,6 +536,10 @@ export const projectColumn = pgTable(
     autoAssignUserId: text('auto_assign_user_id').references(() => user.id, {
       onDelete: 'set null',
     }),
+    // The columns an issue in this one may move to next: the project's workflow. NULL
+    // allows every move, which is what every column starts as. The ids are columns of
+    // the same project; deleting a column takes it out of every list.
+    nextColumnIds: integer('next_column_ids').array(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

@@ -17,6 +17,8 @@ import { isActiveFilterSet } from '@/utils/filters';
 import { usePersistedSet } from '@/hooks/usePersistedSet';
 import { useBoardDnd } from '../../hooks/useBoardDnd';
 import { useSortedOrderMessage } from '../../hooks/useSortedOrderMessage';
+import { useTransitionMessage } from '../../hooks/useTransitionMessage';
+import { refusesMove } from '../../utils/transitions';
 import { useWipLimitMessage } from '../../hooks/useWipLimitMessage';
 import { boardChecklistGate } from '../../utils/checklistGate';
 import { openChecklistGate } from '@/hooks/useChecklistGate';
@@ -60,6 +62,7 @@ export default function SwimlaneBoard({
 }: WorkItemsViewProps) {
   const sortedOrderMessage = useSortedOrderMessage();
   const wipLimitMessage = useWipLimitMessage();
+  const transitionMessage = useTransitionMessage();
   const groupLabels = useGroupLabels();
   const filtered = isActiveFilterSet(filters);
   const dnd = useBoardDnd(project, readOnly);
@@ -156,6 +159,12 @@ export default function SwimlaneBoard({
     const wip = wipOf(column);
     if (wip && !wipAllows(wip, countEntering(ids, sorted, column))) {
       toast.info(wipLimitMessage(column.name, wip.limit));
+      return;
+    }
+    // The workflow refuses it the same way, before the optimistic move.
+    const toColumnId = assign.patch.columnId;
+    if (toColumnId != null && refusesMove(project, sorted, ids, toColumnId)) {
+      toast.info(transitionMessage(column.name));
       return;
     }
     const positions = positionsAt(cellIssues, index, ids.length);

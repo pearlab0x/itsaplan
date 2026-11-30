@@ -127,5 +127,8 @@
     "count": "{count} / {max}",
     "filteredCount": "{shown} من {total} / {max}",
     "filteredTooltip": "{shown} ظاهرة بالفلاتر الحالية. الحدّ {max} بيتحسب على كل المهام اللي في العمود وعددها {total}، مش الظاهر بس."
+  },
+  "transition": {
+    "notAllowed": "لا يسمح سير العمل بنقل هذه المسائل إلى {column}."
   }
 }

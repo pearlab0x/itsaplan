@@ -1,5 +1,5 @@
 import { memo, useCallback, useRef } from 'react';
-import { useDroppable } from '@dnd-kit/core';
+import { useDndContext, useDroppable } from '@dnd-kit/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useIconHover } from '@animateicons/react';
 import { ChevronsRightLeftIcon } from '@animateicons/react/lucide/chevrons-right-left-icon';
@@ -23,7 +23,8 @@ import { DropLine } from '../shared/DropLine';
 import { SelectAllToggle } from './SelectAllToggle';
 import { useIsOverContainer } from '../../hooks/useIsOverContainer';
 import { useIncomingCount } from '../../hooks/useIncomingCount';
-import { COLUMN_WIDTH, PINNED_COLUMN, SHOW_ON_COLUMN_HOVER } from '../../utils/kanban';
+import { COLUMN_WIDTH, draggedIds, PINNED_COLUMN, SHOW_ON_COLUMN_HOVER } from '../../utils/kanban';
+import { refusesMove } from '../../utils/transitions';
 import { wipAllows, wipFullColor, WIP_FULL_TINT, type WipState } from '../../utils/wipLimit';
 import { WipCount } from './WipCount';
 
@@ -99,7 +100,14 @@ export const BoardColumn = memo(function BoardColumn({
   // a drop target during such a drag. Cards already in the column still reorder
   // within it, because that adds no card to the column.
   const incoming = useIncomingCount(group, boardIssues);
-  const closed = incoming > 0 && !wipAllows(wip, incoming);
+  // Nor one the workflow does not let the dragged cards reach.
+  const { active } = useDndContext();
+  const toColumnId = group.assign?.patch.columnId;
+  const refused =
+    active != null &&
+    toColumnId != null &&
+    refusesMove(project, boardIssues, draggedIds(active), toColumnId);
+  const closed = (incoming > 0 && !wipAllows(wip, incoming)) || refused;
   // The scroll area is the append drop target. Merge its ref with the ref of the
   // virtualizer's scroll element.
   const columnId = `col:${group.key}`;

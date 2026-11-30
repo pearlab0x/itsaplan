@@ -26,6 +26,9 @@
     "filteredCount": "{shown} de {total} / {max}",
     "filteredTooltip": "{shown} mostrados por los filtros actuales. El límite de {max} cuenta todos los {total} tickets de la columna."
   },
+  "transition": {
+    "notAllowed": "El flujo de trabajo no permite mover estas incidencias a {column}."
+  },
   "columns": {
     "title": "Título",
     "status": "Estado",

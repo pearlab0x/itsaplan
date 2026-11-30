@@ -26,6 +26,9 @@
     "filteredCount": "{shown}/{total} / {max}",
     "filteredTooltip": "目前篩選顯示 {shown} 個。上限 {max} 計入該欄的全部 {total} 個工作項目。"
   },
+  "transition": {
+    "notAllowed": "工作流程不允許將這些事項移到 {column}。"
+  },
   "columns": {
     "title": "標題",
     "status": "狀態",

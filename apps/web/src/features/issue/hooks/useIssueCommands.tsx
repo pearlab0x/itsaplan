@@ -41,6 +41,7 @@ import { buildIssuePrompt } from '../utils/issuePrompt';
 import { writeClipboardText } from '../utils/clipboard';
 import { delegatableAgents } from '../utils/delegates';
 import { assignableMembers } from '@/utils/project';
+import { allowedColumns } from '@/features/work-items/utils/transitions';
 
 // The palette commands for the issue the user is looking at — the issue page or
 // the open detail panel. They are the context menu's actions in command form and
@@ -147,7 +148,7 @@ export function useIssueCommands(
       submenu: {
         heading: t('status'),
         placeholder: t('statusPlaceholder'),
-        items: project.columns.map((c) => ({
+        items: allowedColumns(project, issue.columnId).map((c) => ({
           id: `issue.status.${c.id}`,
           label: c.name,
           icon: <StateIcon stateType={c.stateType} color={c.color} className="size-3.5" />,

@@ -31,6 +31,7 @@ import IssueCustomFieldControl from '../components/fields/IssueCustomFieldContro
 import IssueCustomFieldBody from '../components/fields/IssueCustomFieldBody';
 import IssueWatchers from '../components/detail/IssueWatchers';
 import { useTranslations } from 'next-intl';
+import { allowedColumns } from '@/features/work-items/utils/transitions';
 
 export type IssuePropertyGroupKey =
   'groupState' | 'groupPeople' | 'groupPlanning' | 'groupLabels' | 'groupCustom';
@@ -118,7 +119,7 @@ export function useIssuePropertyRows({
           kind: 'pill',
           node: (
             <StatusSelect
-              columns={project.columns}
+              columns={allowedColumns(project, issue.columnId)}
               value={issue.columnId}
               onChange={(id) => onPatch({ columnId: id })}
               readOnly={readOnly}

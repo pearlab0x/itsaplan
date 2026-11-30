@@ -208,6 +208,13 @@
       "help": "Los tickets que entran en este estado se asignan a este miembro, sustituyendo a quien los tenía.",
       "rowTitle": "Los tickets que entran en este estado van a {name}"
     },
+    "transitions": {
+      "any": "Cualquier estado",
+      "none": "Ningún estado",
+      "placeholder": "Puede pasar a…",
+      "heading": "Puede pasar a",
+      "help": "Una incidencia en este estado solo puede pasar a los estados marcados. Un rol que puede editar el flujo de trabajo puede moverla a cualquier sitio."
+    },
     "wip": {
       "label": "Límite de trabajo en curso",
       "none": "Sin límite",
